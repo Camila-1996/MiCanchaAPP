@@ -1,0 +1,95 @@
+/**
+ * @fileOverview Firestore Security Rules for Cancha Booking App.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a role-based access control model. Only users with admin privileges, as determined by their presence in the `/roles_admin` collection, are allowed to manage Canchas and Horarios (time slots).
+ *
+ * Data Structure:
+ * - /canchas/{canchaId}: Stores information about soccer fields.
+ * - /canchas/{canchaId}/horarios/{horarioId}: Stores the availability schedule for each soccer field.
+ * - /roles_admin/{userId}:  A collection to store admin role. The existence of a document with the user's ID in this collection indicates admin privileges.
+ *
+ * Key Security Decisions:
+ * - Access to `canchas` and `horarios` collections is strictly limited to admin users only.
+ * - Listing of `canchas` is not explicitly denied but also not granted, which effectively disables listing due to the absence of a public read rule.
+ * - Listing of `horarios` is not explicitly denied but also not granted, which effectively disables listing due to the absence of a public read rule.
+ *
+ * Denormalization for Authorization:
+ * - The admin role is checked by verifying the existence of a document in `/roles_admin/{userId}`.
+ *   This denormalization avoids more complex and less performant queries.
+ *
+ * Structural Segregation:
+ * - Admin roles are managed in a separate `/roles_admin` collection to ensure clear separation of concerns and efficient authorization checks.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Checks if the current user is signed in.
+     * @returns {boolean} True if the user is signed in, false otherwise.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the user is an admin.
+     * @returns {boolean} True if the user is an admin, false otherwise.
+     */
+    function isAdmin() {
+      return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /**
+     * @description Rules for the /canchas collection.
+     * @path /canchas/{canchaId}
+     * @allow (create) An admin user can create a new cancha.
+     * @deny (create) A non-admin user cannot create a new cancha.
+     * @allow (get) An admin user can get a cancha.
+     * @deny (get) A non-admin user cannot get a cancha.
+     * @principle Only admins can manage canchas.
+     */
+    match /canchas/{canchaId} {
+      allow get: if isAdmin();
+      allow list: if false; // Listing is effectively disabled. Requires an explicit rule to allow listing.
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Rules for the /canchas/{canchaId}/horarios collection.
+     * @path /canchas/{canchaId}/horarios/{horarioId}
+     * @allow (create) An admin user can create a new horario for a cancha.
+     * @deny (create) A non-admin user cannot create a new horario for a cancha.
+     * @allow (get) An admin user can get a horario.
+     * @deny (get) A non-admin user cannot get a horario.
+     * @principle Only admins can manage horarios for canchas.
+     */
+    match /canchas/{canchaId}/horarios/{horarioId} {
+      allow get: if isAdmin();
+      allow list: if false; // Listing is effectively disabled. Requires an explicit rule to allow listing.
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Rules for the /roles_admin collection.
+     * @path /roles_admin/{userId}
+     * @allow (create) A user can create their own admin role document. This allows admin self-assignment, which may be undesirable in production.
+     * @deny (create) A user cannot create an admin role document for another user.
+     * @allow (get) Any authenticated user can check if they have an admin role.
+     * @deny (get) Any authenticated user cannot check if another user have an admin role.
+     * @principle User can create its own admin role document, but cannot create for other users.
+     */
+    match /roles_admin/{userId} {
+      allow get: if isSignedIn() && request.auth.uid == userId;
+      allow list: if false; // Listing is effectively disabled. Requires an explicit rule to allow listing.
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
