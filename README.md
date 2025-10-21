@@ -1,71 +1,71 @@
 # MiCanchaApp
 
-This is a Next.js application for booking soccer fields, created with Firebase Studio. It uses Next.js, React, Tailwind CSS, ShadCN UI components, and Firebase for the backend.
+Esta es una aplicación Next.js para reservar canchas de fútbol, creada con Firebase Studio. Utiliza Next.js, React, Tailwind CSS, componentes de ShadCN UI y Firebase para el backend.
 
-## Prerequisites
+## Prerrequisitos
 
-Before you begin, ensure you have the following installed:
-- [Node.js](https://nodejs.org/) (v18 or later recommended)
-- [npm](https://www.npmjs.com/get-npm), [yarn](https://yarnpkg.com/), or [pnpm](https://pnpm.io/)
+Antes de comenzar, asegúrate de tener instalado lo siguiente:
+- [Node.js](https://nodejs.org/) (se recomienda v18 o posterior)
+- [npm](https://www.npmjs.com/get-npm), [yarn](https://yarnpkg.com/), o [pnpm](https://pnpm.io/)
 
-## Getting Started
+## Primeros Pasos
 
-Follow these steps to get the application running on your local machine.
+Sigue estos pasos para poner en marcha la aplicación en tu máquina local.
 
-### 1. Clone the repository
+### 1. Clona el repositorio
 
-First, clone the project repository to your local machine.
+Primero, clona el repositorio del proyecto en tu máquina local.
 
-### 2. Install Dependencies
+### 2. Instala las Dependencias
 
-Navigate to the project directory and install the required dependencies using your preferred package manager:
+Navega al directorio del proyecto e instala las dependencias necesarias usando tu gestor de paquetes preferido:
 
 ```bash
 npm install
-# or
+# o
 yarn install
-# or
+# o
 pnpm install
 ```
 
-### 3. Set up Firebase
+### 3. Configura Firebase
 
-This project is configured to work with Firebase.
+Este proyecto está configurado para funcionar con Firebase.
 
-1.  **Firebase Project**: Make sure you have a Firebase project created. If not, create one in the [Firebase Console](https://console.firebase.google.com/).
-2.  **Firebase Configuration**: The Firebase configuration is located in `src/firebase/config.ts`. The current configuration is connected to a Firebase Studio project. To connect to your own project, replace the credentials with your own Firebase web app configuration.
+1.  **Proyecto de Firebase**: Asegúrate de tener un proyecto de Firebase creado. Si no, crea uno en la [Consola de Firebase](https://console.firebase.google.com/).
+2.  **Configuración de Firebase**: La configuración de Firebase se encuentra en `src/firebase/config.ts`. La configuración actual está conectada a un proyecto de Firebase Studio. Para conectarte a tu propio proyecto, reemplaza las credenciales con la configuración de tu propia aplicación web de Firebase.
     ```ts
     // src/firebase/config.ts
     export const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_AUTH_DOMAIN",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_STORAGE_BUCKET",
-      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "TU_API_KEY",
+      authDomain: "TU_AUTH_DOMAIN",
+      projectId: "TU_PROJECT_ID",
+      storageBucket: "TU_STORAGE_BUCKET",
+      messagingSenderId: "TU_MESSAGING_SENDER_ID",
+      appId: "TU_APP_ID"
     };
     ```
-3.  **Authentication**: Enable the authentication providers you want to use (e.g., Email/Password, Google) in the Firebase Console under **Authentication > Sign-in method**.
-4.  **Firestore Database**: Create a Firestore database in the Firebase Console.
-5.  **Firestore Security Rules**: The security rules for this project are in `firestore.rules`. Deploy them to your Firebase project using the Firebase CLI or by copying them into the **Firestore Database > Rules** tab in the Firebase Console.
+3.  **Autenticación**: Habilita los proveedores de autenticación que desees usar (p. ej., Correo electrónico/Contraseña, Google) en la Consola de Firebase en **Authentication > Sign-in method**.
+4.  **Base de datos Firestore**: Crea una base de datos Firestore en la Consola de Firebase.
+5.  **Reglas de Seguridad de Firestore**: Las reglas de seguridad para este proyecto están en `firestore.rules`. Despliégalas en tu proyecto de Firebase usando Firebase CLI o copiándolas en la pestaña **Firestore Database > Rules** en la Consola de Firebase.
 
-### 4. Run the Development Server
+### 4. Ejecuta el Servidor de Desarrollo
 
-Once the dependencies are installed and Firebase is configured, you can start the development server:
+Una vez que las dependencias estén instaladas y Firebase esté configurado, puedes iniciar el servidor de desarrollo:
 
 ```bash
 npm run dev
-# or
+# o
 yarn dev
-# or
+# o
 pnpm dev
 ```
 
-The application will be available at [http://localhost:9002](http://localhost:9002).
+La aplicación estará disponible en [http://localhost:9002](http://localhost:9002).
 
-## Available Scripts
+## Scripts Disponibles
 
-- `dev`: Starts the Next.js development server with Turbopack.
-- `build`: Builds the application for production.
-- `start`: Starts a production server.
-- `lint`: Runs the linter to check for code quality issues.
+- `dev`: Inicia el servidor de desarrollo de Next.js con Turbopack.
+- `build`: Compila la aplicación para producción.
+- `start`: Inicia un servidor de producción.
+- `lint`: Ejecuta el linter para verificar problemas de calidad de código.
