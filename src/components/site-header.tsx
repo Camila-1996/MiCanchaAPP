@@ -9,7 +9,6 @@ import {
   Search,
   UserCircle,
   LogOut,
-  ShieldCheck,
 } from 'lucide-react';
 import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
@@ -84,15 +83,6 @@ export function SiteHeader() {
                       {item.label}
                     </Link>
                   ))}
-                  {user && (
-                     <Link
-                      href="/admin"
-                      className="flex items-center gap-2 rounded-md p-2 hover:bg-muted"
-                    >
-                      <ShieldCheck className="h-5 w-5" />
-                      Admin
-                    </Link>
-                  )}
                 </nav>
               </div>
             </SheetContent>
@@ -136,12 +126,6 @@ export function SiteHeader() {
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                   <DropdownMenuItem asChild>
-                     <Link href="/admin">
-                      <ShieldCheck className="mr-2 h-4 w-4" />
-                      <span>Admin</span>
-                     </Link>
-                  </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                      <Link href="/bookings">
                         <CalendarDays className="mr-2 h-4 w-4" />
