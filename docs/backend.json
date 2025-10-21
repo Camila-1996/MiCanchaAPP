@@ -1,15 +1,11 @@
+
 {
   "entities": {
     "Cancha": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Cancha",
       "type": "object",
       "description": "Represents a soccer field available for booking.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Cancha entity."
-        },
         "name": {
           "type": "string",
           "description": "Name of the soccer field."
@@ -36,7 +32,6 @@
         }
       },
       "required": [
-        "id",
         "name",
         "location",
         "description",
@@ -46,15 +41,10 @@
       ]
     },
     "Horario": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Horario",
       "type": "object",
       "description": "Represents a specific time slot when a Cancha is available.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Horario entity."
-        },
         "canchaId": {
           "type": "string",
           "description": "Reference to Cancha. (Relationship: Cancha 1:N Horario)"
@@ -77,7 +67,6 @@
         }
       },
       "required": [
-        "id",
         "canchaId",
         "startTime",
         "endTime",
@@ -89,64 +78,25 @@
   "auth": {
     "providers": [
       "password",
-      "anonymous"
+      "google.com"
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/canchas/{canchaId}",
-        "definition": {
-          "entityName": "Cancha",
-          "schema": {
-            "$ref": "#/backend/entities/Cancha"
-          },
-          "description": "Stores soccer field (cancha) information. Only admins can create, update, or delete canchas.",
-          "params": [
-            {
-              "name": "canchaId",
-              "description": "Unique identifier for the cancha."
+    "version": "1.0",
+    "rules": "firestore.rules",
+    "collections": {
+      "canchas": {
+        "schema": {
+          "$ref": "#/entities/Cancha"
+        },
+        "collections": {
+          "horarios": {
+            "schema": {
+              "$ref": "#/entities/Horario"
             }
-          ]
-        }
-      },
-      {
-        "path": "/canchas/{canchaId}/horarios/{horarioId}",
-        "definition": {
-          "entityName": "Horario",
-          "schema": {
-            "$ref": "#/backend/entities/Horario"
-          },
-          "description": "Stores availability schedules for each cancha. Only admins can create, update, or delete horarios.",
-          "params": [
-            {
-              "name": "canchaId",
-              "description": "Unique identifier for the cancha."
-            },
-            {
-              "name": "horarioId",
-              "description": "Unique identifier for the horario."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/roles_admin/{userId}",
-        "definition": {
-          "entityName": "roles_admin",
-          "schema": {
-            "$ref": "#/backend/entities/roles_admin"
-          },
-          "description": "Collection to store admin role. The existence of a document with the user's ID in this collection indicates admin privileges.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "User ID of the admin."
-            }
-          ]
+          }
         }
       }
-    ],
-    "reasoning": "The Firestore structure is designed to manage soccer fields (Canchas) and their availability (Horarios). Admins will manage Canchas and Horarios. To ensure authorization independence and enable secure list operations, a segregation strategy is employed. Access to Canchas and Horarios is restricted to admins, whose role membership is checked via the `/roles_admin/{uid}` document. The `canchas/{canchaId}/horarios/{horarioId}` path is used to nest horario documents within their cancha, supporting the 1:N relationship and providing a clear structural hierarchy. Admins manage cancha availability by adding/modifying horarios."
+    }
   }
 }

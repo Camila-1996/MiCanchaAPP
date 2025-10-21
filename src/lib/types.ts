@@ -1,13 +1,20 @@
-export interface Pitch {
+export interface Cancha {
   id: string;
   name: string;
   location: string;
-  pricePerHour: number;
-  imageUrl: string;
-  imageHint: string;
-  amenities: string[];
   description: string;
-  size: '5-a-side' | '7-a-side' | '11-a-side';
+  type: '5-a-side' | '7-a-side' | '11-a-side';
+  hourlyRate: number;
+  imageUrl: string;
+}
+
+export interface Horario {
+  id: string;
+  canchaId: string;
+  startTime: string;
+  endTime: string;
+  dayOfWeek: string;
+  isAvailable: boolean;
 }
 
 export interface Booking {

@@ -1,23 +1,48 @@
+'use client';
 import Image from 'next/image';
-import { pitches } from '@/lib/placeholder-data';
 import { Badge } from '@/components/ui/badge';
 import { AvailabilityCalendar } from '@/components/availability-calendar';
 import { notFound } from 'next/navigation';
 import { MapPin, CircleDollarSign, Users, Sparkles, ParkingCircle, Zap } from 'lucide-react';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
+import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { Cancha } from '@/lib/types';
+import { doc } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function PitchDetailPage({ params }: { params: { id: string } }) {
-  const pitch = pitches.find((p) => p.id === params.id);
+  const firestore = useFirestore();
+  const pitchRef = useMemoFirebase(() => doc(firestore, 'canchas', params.id), [firestore, params.id]);
+  const { data: pitch, isLoading } = useDoc<Cancha>(pitchRef);
+
+  if (isLoading) {
+    return (
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                <div className="lg:col-span-3 space-y-6">
+                    <Skeleton className="h-96 w-full rounded-lg" />
+                    <Skeleton className="h-64 w-full rounded-lg" />
+                </div>
+                <div className="lg:col-span-2">
+                    <Skeleton className="h-[500px] w-full" />
+                </div>
+            </div>
+        </div>
+    );
+  }
 
   if (!pitch) {
     notFound();
   }
   
+  // This is a placeholder, in a real app this would be dynamic per-pitch
   const amenitiesMap: { [key: string]: { icon: React.ElementType, text: string } } = {
     'Luces': { icon: Zap, text: 'Luces' },
     'Estacionamiento': { icon: ParkingCircle, text: 'Estacionamiento' },
     'Vestuarios': { icon: Sparkles, text: 'Vestuarios' },
   }
+
+  const amenities = ['Luces', 'Estacionamiento', 'Vestuarios'];
 
   return (
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -29,11 +54,10 @@ export default function PitchDetailPage({ params }: { params: { id: string } }) 
                         <CarouselItem key={index}>
                         <div className="relative h-96">
                             <Image
-                                src={`https://picsum.photos/seed/${pitch.id}${index}/1200/800`}
+                                src={pitch.imageUrl}
                                 alt={`${pitch.name} - Vista ${index + 1}`}
                                 fill
                                 className="object-cover"
-                                data-ai-hint={pitch.imageHint}
                             />
                         </div>
                         </CarouselItem>
@@ -55,17 +79,17 @@ export default function PitchDetailPage({ params }: { params: { id: string } }) 
             <div className="flex flex-wrap gap-4 mb-6">
                 <div className="flex items-center gap-2 text-sm">
                     <Users className="h-5 w-5 text-primary" />
-                    <span>{pitch.size}</span>
+                    <span>{pitch.type}</span>
                 </div>
                 <div className="flex items-center gap-2 text-sm">
                     <CircleDollarSign className="h-5 w-5 text-primary" />
-                    <span>${pitch.pricePerHour}/hora</span>
+                    <span>${pitch.hourlyRate}/hora</span>
                 </div>
             </div>
 
             <h3 className="text-lg font-semibold mb-3">Comodidades</h3>
             <div className="flex flex-wrap gap-2">
-                {pitch.amenities.map((amenity) => {
+                {amenities.map((amenity) => {
                     const AmenityIcon = amenitiesMap[amenity]?.icon || Sparkles;
                     return (
                         <Badge key={amenity} variant="secondary" className="px-3 py-1 text-sm">

@@ -1,4 +1,4 @@
-import { pitches } from '@/lib/placeholder-data';
+'use client';
 import { PitchCard } from '@/components/pitch-card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -6,8 +6,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { MapPin, Calendar as CalendarIcon, Clock, Search as SearchIcon } from 'lucide-react';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { Cancha } from '@/lib/types';
+import { collection } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function SearchPage() {
+  const firestore = useFirestore();
+  const pitchesQuery = useMemoFirebase(() => collection(firestore, 'canchas'), [firestore]);
+  const { data: pitches, isLoading } = useCollection<Cancha>(pitchesQuery);
+
   return (
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="bg-card p-6 rounded-lg shadow-md mb-8">
@@ -58,10 +66,14 @@ export default function SearchPage() {
       <div>
         <h2 className="text-xl font-semibold mb-6">Resultados</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {pitches.map((pitch) => (
+          {isLoading && Array.from({length: 8}).map((_, i) => <Skeleton key={i} className="h-96 w-full" />)}
+          {pitches?.map((pitch) => (
             <PitchCard key={pitch.id} pitch={pitch} />
           ))}
         </div>
+         {!isLoading && pitches?.length === 0 && (
+          <p className="text-center text-muted-foreground col-span-full">No se encontraron canchas.</p>
+        )}
       </div>
     </div>
   );

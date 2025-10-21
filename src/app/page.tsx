@@ -1,13 +1,22 @@
+'use client';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { PitchCard } from '@/components/pitch-card';
-import { popularPitches } from '@/lib/placeholder-data';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { ArrowRight } from 'lucide-react';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { Cancha } from '@/lib/types';
+import { collection } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
+
 
 export default function Home() {
   const heroImage = PlaceHolderImages.find(p => p.id === 'hero');
+  const firestore = useFirestore();
+  
+  const popularPitchesQuery = useMemoFirebase(() => collection(firestore, 'canchas'), [firestore]);
+  const { data: popularPitches, isLoading } = useCollection<Cancha>(popularPitchesQuery);
 
   return (
     <div className="flex flex-col items-center">
@@ -44,7 +53,8 @@ export default function Home() {
           Canchas Populares
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {popularPitches.map((pitch) => (
+          {isLoading && Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-96 w-full" />)}
+          {popularPitches?.slice(0, 3).map((pitch) => (
             <PitchCard key={pitch.id} pitch={pitch} />
           ))}
         </div>

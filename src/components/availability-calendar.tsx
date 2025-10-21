@@ -6,7 +6,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Button } from '@/components/ui/button';
 import { useToast } from "@/hooks/use-toast"
 import { timeSlots } from '@/lib/placeholder-data';
-import type { Pitch } from '@/lib/types';
+import type { Cancha, Horario } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { CheckCircle, Clock } from 'lucide-react';
 import {
@@ -19,12 +19,35 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
+import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
 
-export function AvailabilityCalendar({ pitch }: { pitch: Pitch }) {
+const daysOfWeekEnglish = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const daysOfWeekSpanish = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+
+export function AvailabilityCalendar({ pitch }: { pitch: Cancha }) {
   const [date, setDate] = React.useState<Date | undefined>(new Date());
   const [selectedSlot, setSelectedSlot] = React.useState<string | null>(null);
   const [isConfirming, setIsConfirming] = React.useState(false);
   const { toast } = useToast();
+  const firestore = useFirestore();
+
+  const selectedDayName = date ? daysOfWeekSpanish[date.getDay()] : '';
+  
+  const horariosQuery = useMemoFirebase(
+    () =>
+      date
+        ? query(
+            collection(firestore, `canchas/${pitch.id}/horarios`),
+            where('dayOfWeek', '==', selectedDayName)
+          )
+        : null,
+    [firestore, pitch.id, date, selectedDayName]
+  );
+  
+  const { data: horarios, isLoading } = useCollection<Horario>(horariosQuery);
 
   const handleBooking = () => {
      if (!selectedSlot || !date) return;
@@ -45,6 +68,11 @@ export function AvailabilityCalendar({ pitch }: { pitch: Pitch }) {
     setSelectedSlot(null);
   }
 
+  const availableSlots = React.useMemo(() => {
+    if (!horarios) return new Set<string>();
+    return new Set(horarios.filter(h => h.isAvailable).map(h => h.startTime));
+  }, [horarios]);
+
   return (
     <>
       <Card>
@@ -59,32 +87,34 @@ export function AvailabilityCalendar({ pitch }: { pitch: Pitch }) {
               onSelect={setDate}
               className="rounded-md border"
               disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
+              locale={es}
             />
           </div>
           {date && (
             <div className="mt-6">
               <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
-                <Clock className="h-5 w-5" /> Horarios Disponibles
+                <Clock className="h-5 w-5" /> Horarios Disponibles para {format(date, 'eeee d', { locale: es})}
               </h3>
-              <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                {timeSlots.map((slot) => {
-                  // Mock some slots as unavailable
-                  const isAvailable = Math.random() > 0.3;
-                  return (
-                    <Button
-                      key={slot}
-                      variant={selectedSlot === slot ? 'default' : 'outline'}
-                      disabled={!isAvailable}
-                      onClick={() => setSelectedSlot(slot)}
-                      className={cn(
-                        !isAvailable && "text-muted-foreground/50 line-through",
-                      )}
-                    >
-                      {slot}
-                    </Button>
-                  );
-                })}
-              </div>
+              {isLoading ? <p>Cargando horarios...</p> : (
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                  {timeSlots.map((slot) => {
+                    const isAvailable = availableSlots.has(slot);
+                    return (
+                      <Button
+                        key={slot}
+                        variant={selectedSlot === slot ? 'default' : 'outline'}
+                        disabled={!isAvailable}
+                        onClick={() => setSelectedSlot(slot)}
+                        className={cn(
+                          !isAvailable && "text-muted-foreground/50 line-through",
+                        )}
+                      >
+                        {slot}
+                      </Button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
         </CardContent>
@@ -94,7 +124,7 @@ export function AvailabilityCalendar({ pitch }: { pitch: Pitch }) {
             disabled={!selectedSlot}
             onClick={handleBooking}
           >
-            Reservar por ${pitch.pricePerHour}
+            Reservar por ${pitch.hourlyRate}
           </Button>
         </CardFooter>
       </Card>
@@ -106,7 +136,7 @@ export function AvailabilityCalendar({ pitch }: { pitch: Pitch }) {
             <AlertDialogDescription>
               Estás a punto de reservar <strong>{pitch.name}</strong> para el <strong>{date?.toLocaleDateString('es-ES')}</strong> de <strong>{selectedSlot}</strong> a {selectedSlot && `${parseInt(selectedSlot.split(':')[0]) + 1}:00`}.
               <br/>
-              El precio total es <strong>${pitch.pricePerHour}</strong>.
+              El precio total es <strong>${pitch.hourlyRate}</strong>.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

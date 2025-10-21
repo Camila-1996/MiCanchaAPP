@@ -2,11 +2,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import type { Pitch } from '@/lib/types';
+import type { Cancha } from '@/lib/types';
 import { MapPin, CircleDollarSign, Users, ArrowRight } from 'lucide-react';
 
 interface PitchCardProps {
-  pitch: Pitch;
+  pitch: Cancha;
 }
 
 export function PitchCard({ pitch }: PitchCardProps) {
@@ -19,7 +19,6 @@ export function PitchCard({ pitch }: PitchCardProps) {
             alt={pitch.name}
             fill
             className="object-cover"
-            data-ai-hint={pitch.imageHint}
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
         </div>
@@ -33,11 +32,11 @@ export function PitchCard({ pitch }: PitchCardProps) {
           </div>
           <div className="flex items-center gap-2">
             <CircleDollarSign className="h-4 w-4 shrink-0" />
-            <span>${pitch.pricePerHour}/hora</span>
+            <span>${pitch.hourlyRate}/hora</span>
           </div>
            <div className="flex items-center gap-2">
             <Users className="h-4 w-4 shrink-0" />
-            <span>{pitch.size}</span>
+            <span>{pitch.type}</span>
           </div>
         </div>
       </CardContent>

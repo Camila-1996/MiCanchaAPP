@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -24,6 +25,10 @@ import {
   CardFooter
 } from '@/components/ui/card';
 import { Chrome } from 'lucide-react';
+import { useAuth } from '@/firebase';
+import { createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, updateProfile } from 'firebase/auth';
+import { useToast } from '@/hooks/use-toast';
+
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -38,6 +43,10 @@ const formSchema = z.object({
 });
 
 export function SignupForm() {
+  const auth = useAuth();
+  const router = useRouter();
+  const { toast } = useToast();
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -47,10 +56,40 @@ export function SignupForm() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
-    // Here you would integrate with Firebase Auth to create a new user
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+      if (userCredential.user) {
+        await updateProfile(userCredential.user, { displayName: values.name });
+      }
+      toast({ title: '¡Cuenta creada con éxito!'});
+      router.push('/');
+    } catch (error: any) {
+       console.error(error);
+      toast({
+        variant: "destructive",
+        title: "Error de registro",
+        description: error.message,
+      });
+    }
   }
+
+  const handleGoogleSignIn = async () => {
+    const provider = new GoogleAuthProvider();
+    try {
+      await signInWithPopup(auth, provider);
+      toast({ title: '¡Bienvenido!'});
+      router.push('/');
+    } catch (error: any) {
+      console.error(error);
+       toast({
+        variant: "destructive",
+        title: "Error con Google",
+        description: error.message,
+      });
+    }
+  }
+
 
   return (
     <Card className="w-full max-w-sm">
@@ -118,7 +157,7 @@ export function SignupForm() {
           </div>
         </div>
         <div className="grid grid-cols-1 gap-2">
-           <Button variant="outline">
+           <Button variant="outline" onClick={handleGoogleSignIn}>
             <Chrome className="mr-2 h-4 w-4" />
             Google
           </Button>
